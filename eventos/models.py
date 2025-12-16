@@ -83,3 +83,38 @@ class EventoParticipante(models.Model):
 
     def __str__(self):
         return f"{self.participante.nombre_completo} - {self.evento.nombre}"
+
+class Equipo(models.Model):
+    """Modelo para representar un equipo deportivo"""
+    nombre = models.CharField(max_length=150, unique=True, verbose_name="Nombre del Equipo")
+
+    deporte = models.ForeignKey(
+        Deporte,
+        on_delete=models.PROTECT,
+        related_name='equipos',
+        verbose_name="Deporte"
+    )
+
+    participantes = models.ManyToManyField(
+        Participante,
+        related_name='equipos',
+        blank=True,
+        verbose_name="Participantes"
+    )
+
+    eventos = models.ManyToManyField(
+        Evento,
+        related_name='equipos',
+        blank=True,
+        verbose_name="Eventos"
+    )
+
+    fecha_creacion = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Creación")
+
+    class Meta:
+        verbose_name = "Equipo"
+        verbose_name_plural = "Equipos"
+        ordering = ['nombre']
+
+    def __str__(self):
+        return self.nombre

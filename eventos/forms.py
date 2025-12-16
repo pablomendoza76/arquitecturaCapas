@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
-from .models import Deporte, Evento, Participante
+from .models import Deporte, Evento, Participante, Equipo
 
 
 class DeporteForm(forms.ModelForm):
@@ -153,3 +153,27 @@ class EventoForm(forms.ModelForm):
                 raise ValidationError("No se pueden crear eventos en el pasado")
         return fecha
 
+from django import forms
+from .models import Equipo
+
+class EquipoForm(forms.ModelForm):
+    class Meta:
+        model = Equipo
+        fields = ['nombre', 'deporte', 'participantes', 'eventos']
+        widgets = {
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Nombre del equipo'
+            }),
+            'deporte': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+            'participantes': forms.SelectMultiple(attrs={
+                'class': 'form-select',
+                'size': 6
+            }),
+            'eventos': forms.SelectMultiple(attrs={
+                'class': 'form-select',
+                'size': 6
+            }),
+        }

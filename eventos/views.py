@@ -321,3 +321,81 @@ def home(request):
         'eventos_futuros': EventoService.obtener_futuros()[:5],
     }
     return render(request, 'eventos/home.html', context)
+
+from .models import Equipo
+from .forms import EquipoForm
+from .services import EquipoService
+
+
+# ==================== VISTAS PARA EQUIPOS ====================
+
+class EquipoListView(ListView):
+    """Vista para listar todos los equipos"""
+    model = Equipo
+    template_name = 'eventos/lista_equipos.html'
+    context_object_name = 'equipos'
+
+    def get_queryset(self):
+        return EquipoService.obtener_todos()
+
+
+class EquipoCreateView(CreateView):
+    """Vista para crear un nuevo equipo"""
+    model = Equipo
+    form_class = EquipoForm
+    template_name = 'eventos/crear_equipo.html'
+    success_url = reverse_lazy('eventos:lista_equipos')
+
+    def form_valid(self, form):
+        try:
+            nombre = form.cleaned_data['nombre']
+            deporte = form.cleaned_data['deporte']
+            EquipoService.crear(nombre=nombre, deporte=deporte)
+            messages.success(self.request, f'Equipo "{nombre}" creado exitosamente.')
+            return redirect(self.success_url)
+        except ValidationError as e:
+            messages.error(self.request, str(e))
+            return self.form_invalid(form)
+
+
+class EquipoDetailView(DetailView):
+    """Vista para ver el detalle de un equipo"""
+    model = Equipo
+    template_name = 'eventos/detalle_equipo.html'
+    context_object_name = 'equipo'
+
+    def get_object(self):
+        equipo_id = self.kwargs.get('pk')
+        equipo = EquipoService.obtener_por_id(equipo_id)
+        if not equipo:
+            messages.error(self.request, 'Equipo no encontrado.')
+            return None
+        return equipo
+
+
+class EquipoDeleteView(DeleteView):
+    """Vista para eliminar un equipo"""
+    model = Equipo
+    template_name = 'eventos/eliminar_equipo.html'
+    success_url = reverse_lazy('eventos:lista_equipos')
+
+    def delete(self, request, *args, **kwargs):
+        try:
+            equipo_id = self.kwargs.get('pk')
+            EquipoService.eliminar(equipo_id)
+            messages.success(self.request, 'Equipo eliminado exitosamente.')
+            return redirect(self.success_url)
+        except ValidationError as e:
+            messages.error(self.request, str(e))
+            return redirect(self.success_url)
+
+
+from django.views.generic import UpdateView
+from .models import Equipo
+from .forms import EquipoForm
+
+class EquipoUpdateView(UpdateView):
+    model = Equipo
+    form_class = EquipoForm
+    template_name = 'eventos/editar_equipo.html'
+    success_url = '/equipos/'

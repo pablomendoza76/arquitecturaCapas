@@ -1,6 +1,6 @@
 from typing import List, Optional
 from django.db.models import QuerySet
-from .models import Deporte, Evento, Participante, EventoParticipante
+from .models import Deporte, Evento, Participante, EventoParticipante, Equipo
 
 
 class DeporteRepository:
@@ -205,3 +205,65 @@ class EventoRepository:
         except EventoParticipante.DoesNotExist:
             return False
 
+class EquipoRepository:
+    """Repositorio para operaciones de acceso a datos de Equipo"""
+
+    @staticmethod
+    def get_all() -> QuerySet[Equipo]:
+        """Obtener todos los equipos"""
+        return Equipo.objects.all()
+
+    @staticmethod
+    def get_by_id(equipo_id: int) -> Optional[Equipo]:
+        """Obtener un equipo por su ID"""
+        try:
+            return Equipo.objects.get(pk=equipo_id)
+        except Equipo.DoesNotExist:
+            return None
+
+    @staticmethod
+    def get_by_nombre(nombre: str) -> Optional[Equipo]:
+        """Obtener un equipo por su nombre"""
+        try:
+            return Equipo.objects.get(nombre=nombre)
+        except Equipo.DoesNotExist:
+            return None
+
+    @staticmethod
+    def create(nombre: str, deporte: Deporte) -> Equipo:
+        """Crear un nuevo equipo"""
+        return Equipo.objects.create(nombre=nombre, deporte=deporte)
+
+    @staticmethod
+    def update(equipo: Equipo, nombre: str = None, deporte: Deporte = None) -> Equipo:
+        """Actualizar un equipo existente"""
+        if nombre:
+            equipo.nombre = nombre
+        if deporte:
+            equipo.deporte = deporte
+        equipo.save()
+        return equipo
+
+    @staticmethod
+    def delete(equipo_id: int) -> bool:
+        """Eliminar un equipo por su ID"""
+        try:
+            equipo = Equipo.objects.get(pk=equipo_id)
+            equipo.delete()
+            return True
+        except Equipo.DoesNotExist:
+            return False
+
+    @staticmethod
+    def add_participante(equipo: Equipo, participante: Participante) -> None:
+        """Agregar un participante a un equipo"""
+        equipo.participantes.add(participante)
+
+    @staticmethod
+    def remove_participante(equipo: Equipo, participante: Participante) -> bool:
+        """Remover un participante de un equipo"""
+        try:
+            equipo.participantes.remove(participante)
+            return True
+        except ValueError:
+            return False

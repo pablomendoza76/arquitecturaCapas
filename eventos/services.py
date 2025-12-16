@@ -307,3 +307,48 @@ class EventoService:
 
         return EventoRepository.remover_participante(evento_id, participante_id)
 
+from .models import Equipo
+from .repositories import EquipoRepository
+
+
+class EquipoService:
+    """Servicio con lógica de negocio para Equipo"""
+
+    @staticmethod
+    def obtener_todos():
+        """Obtener todos los equipos"""
+        return EquipoRepository.get_all()
+
+    @staticmethod
+    def obtener_por_id(equipo_id: int) -> Equipo:
+        """Obtener un equipo por su ID"""
+        equipo = EquipoRepository.get_by_id(equipo_id)
+        if not equipo:
+            raise ValidationError(f"No se encontró el equipo con ID {equipo_id}")
+        return equipo
+
+    @staticmethod
+    def crear(nombre: str, deporte):
+        """Crear un nuevo equipo con validaciones"""
+        if not nombre or not nombre.strip():
+            raise ValidationError("El nombre del equipo es obligatorio")
+
+        nombre_limpio = nombre.strip()
+
+        equipo_existente = EquipoRepository.get_by_nombre(nombre_limpio)
+        if equipo_existente:
+            raise ValidationError(f"Ya existe un equipo con el nombre '{nombre_limpio}'")
+
+        return EquipoRepository.create(
+            nombre=nombre_limpio,
+            deporte=deporte
+        )
+
+    @staticmethod
+    def eliminar(equipo_id: int) -> bool:
+        """Eliminar un equipo"""
+        equipo = EquipoRepository.get_by_id(equipo_id)
+        if not equipo:
+            raise ValidationError(f"No se encontró el equipo con ID {equipo_id}")
+
+        return EquipoRepository.delete(equipo_id)
